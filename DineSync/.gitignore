@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Environment variables
+.env
+backend/.env
+
+# Uploads runtime assets (ignore uploaded files except keep folder)
+backend/uploads/restaurants/*
+backend/uploads/menu/*
+!backend/uploads/restaurants/.gitkeep
+!backend/uploads/menu/.gitkeep
+
+# Logs & System
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

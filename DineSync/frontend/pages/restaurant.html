@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurant Details & Reservation — DineSync</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .restaurant-hero {
+      position: relative;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 40px 0;
+    }
+    .restaurant-header-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 30px;
+      align-items: center;
+    }
+    .details-layout {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 36px;
+      margin-top: 40px;
+    }
+    @media (max-width: 900px) {
+      .restaurant-header-grid, .details-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .menu-category-nav {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .dish-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      gap: 18px;
+      margin-bottom: 16px;
+      align-items: center;
+      transition: border-color 0.2s;
+    }
+    .dish-card:hover {
+      border-color: var(--primary);
+    }
+    .dish-img {
+      width: 90px;
+      height: 90px;
+      border-radius: var(--radius-md);
+      object-fit: cover;
+      background-color: #1e293b;
+      flex-shrink: 0;
+    }
+    .dish-info {
+      flex: 1;
+    }
+    .diet-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      margin-right: 6px;
+    }
+    .diet-veg { background-color: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .diet-nonveg { background-color: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .booking-sidebar {
+      position: sticky;
+      top: 90px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <!-- Injected by config.js -->
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Restaurant Header Banner -->
+    <section class="restaurant-hero">
+      <div class="container">
+        <div id="restaurantHeroContent" class="restaurant-header-grid">
+          <div>
+            <div class="spinner"></div>
+            <p style="margin-top: 10px;">Loading restaurant details...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content & Reservation Sidebar -->
+    <div class="container details-layout">
+      <!-- Left Column: Menu Display -->
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h2 style="font-size: 1.6rem; font-weight: 800;">Chef's Menu</h2>
+          <span id="menuCountBadge" class="badge badge-approved">0 items</span>
+        </div>
+
+        <!-- Menu Category Filter Pills -->
+        <div id="menuCategoryFilter" class="menu-category-nav">
+          <button class="btn btn-outline btn-sm active" data-category="ALL">All Categories</button>
+          <button class="btn btn-outline btn-sm" data-category="Appetizer">Appetizers</button>
+          <button class="btn btn-outline btn-sm" data-category="Main Course">Main Courses</button>
+          <button class="btn btn-outline btn-sm" data-category="Dessert">Desserts</button>
+          <button class="btn btn-outline btn-sm" data-category="Beverage">Beverages</button>
+          <button class="btn btn-outline btn-sm" data-category="Side Dish">Sides</button>
+        </div>
+
+        <!-- Menu Items List -->
+        <div id="menuItemsContainer">
+          <div class="empty-state">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px;">Loading authentic dishes...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Sticky Table Reservation Card -->
+      <div>
+        <div class="booking-sidebar">
+          <div class="form-card" style="padding: 28px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+              <h3 style="font-size: 1.3rem; font-weight: 800;">Reserve a Table</h3>
+              <span class="badge badge-confirmed">Instant Booking</span>
+            </div>
+
+            <form id="reservationForm">
+              <div class="form-group">
+                <label class="form-label" for="resDate">Reservation Date</label>
+                <input type="date" id="resDate" class="form-control" required>
+                <div class="form-help">Bookings accepted for today or future dates.</div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="resTime">Dining Time</label>
+                  <input type="time" id="resTime" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="guestCount">Guests</label>
+                  <select id="guestCount" class="form-select" required>
+                    <option value="1">1 Guest</option>
+                    <option value="2" selected>2 Guests</option>
+                    <option value="3">3 Guests</option>
+                    <option value="4">4 Guests</option>
+                    <option value="5">5 Guests</option>
+                    <option value="6">6 Guests</option>
+                    <option value="8">8 Guests (Large Group)</option>
+                    <option value="10">10 Guests (Party)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="tablePreference">Table Preference (Optional)</label>
+                <select id="tablePreference" class="form-select">
+                  <option value="">Any Available Table (Best Fit)</option>
+                  <!-- Populated from active restaurant tables -->
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="specialRequests">Special Requests / Occasion</label>
+                <textarea id="specialRequests" class="form-control" rows="2" placeholder="e.g. Anniversary celebration, birthday cake, patio seating preference..."></textarea>
+              </div>
+
+              <div id="bookingAlert" style="display: none; margin-bottom: 16px; padding: 12px; border-radius: var(--radius-md); font-size: 0.88rem;"></div>
+
+              <button type="submit" id="submitBookingBtn" class="btn btn-primary btn-full btn-lg">
+                Confirm Table Reservation
+              </button>
+            </form>
+
+            <div style="margin-top: 18px; text-align: center; font-size: 0.8rem; color: var(--text-dim);">
+              🛡️ Conflict-proof table allocation backed by DineSync reservation engine.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Reservation Success Modal -->
+  <div id="successModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color: var(--accent-emerald);">🎉 Reservation Confirmed!</h3>
+        <button id="closeSuccessModal" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body" id="successModalBody">
+        <!-- Injected dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button id="viewReservationsBtn" class="btn btn-primary">Go to My Reservations</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/restaurant-details.js"></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Platform Sign In — DineSync</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .auth-wrapper {
+      min-height: calc(100vh - 180px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: var(--shadow-lg);
+    }
+    .quick-creds {
+      background-color: var(--bg-input);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-top: 24px;
+      font-size: 0.82rem;
+    }
+    .quick-creds-btn {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      cursor: pointer;
+      margin-top: 6px;
+      margin-right: 6px;
+      transition: all 0.2s;
+    }
+    .quick-creds-btn:hover {
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <!-- Injected by config.js -->
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div style="text-align: center; margin-bottom: 24px;">
+          <div class="brand-icon" style="margin: 0 auto 12px; width: 44px; height: 44px; font-size: 1.4rem;">🍽️</div>
+          <h2 style="font-size: 1.6rem; font-weight: 800;">Welcome Back</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">Sign in to your DineSync account</p>
+        </div>
+
+        <div id="authAlert" style="display: none; padding: 12px; border-radius: var(--radius-md); font-size: 0.88rem; margin-bottom: 18px;"></div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">Email Address</label>
+            <input type="email" id="loginEmail" class="form-control" placeholder="name@domain.com" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+          </div>
+
+          <button type="submit" id="loginBtn" class="btn btn-primary btn-full btn-lg" style="margin-top: 8px;">
+            Sign In
+          </button>
+        </form>
+
+        <p style="text-align: center; margin-top: 20px; font-size: 0.88rem; color: var(--text-muted);">
+          Don't have an account yet?
+          <a href="/pages/register.html" style="color: var(--primary); font-weight: 600;">Create Account</a>
+        </p>
+
+        <!-- College Evaluation Quick-Fill Credentials -->
+        <div class="quick-creds">
+          <strong style="color: var(--accent-gold);">⚡ Evaluation Demo Quick-Fill:</strong>
+          <p style="color: var(--text-dim); margin-top: 4px;">Click any profile below to pre-fill test credentials:</p>
+          <div style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px;">
+            <button type="button" class="quick-creds-btn" data-email="customer@dinesync.com" data-pass="Customer@123456" data-role="Customer">
+              👤 Customer (Emily)
+            </button>
+            <button type="button" class="quick-creds-btn" data-email="jackson@texassmokehouse.com" data-pass="Owner@123456" data-role="US Smokehouse Owner">
+              🥩 US Smokehouse (Jackson)
+            </button>
+            <button type="button" class="quick-creds-btn" data-email="gurpreet@sherepunjab.com" data-pass="Owner@123456" data-role="Dhaba Owner">
+              👳 Highway Dhaba (Gurpreet)
+            </button>
+            <button type="button" class="quick-creds-btn" data-email="priya@spicesymphony.com" data-pass="Owner@123456" data-role="Royal Indian Owner">
+              🍛 Royal Indian (Priya)
+            </button>
+            <button type="button" class="quick-creds-btn" data-email="marco@latrattoria.com" data-pass="Owner@123456" data-role="Italian Trattoria Owner">
+              🍕 Italian (Marco)
+            </button>
+            <button type="button" class="quick-creds-btn" data-email="kenji@sakurabistro.com" data-pass="Owner@123456" data-role="Japanese Sushi Owner">
+              🍣 Japanese (Kenji)
+            </button>
+            <button type="button" class="quick-creds-btn" data-email="admin@dinesync.com" data-pass="Admin@DineSync2026!" data-role="Platform Administrator">
+              🛡️ Super Admin
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DineSync — Multi-Restaurant Discovery & Table Reservation Platform</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <!-- Injected by config.js renderNavbar() -->
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <span class="hero-tag">College Evaluation 2 &bull; Enterprise Full-Stack</span>
+        <h1 class="hero-title">Exceptional Dining,<br>Effortlessly Reserved.</h1>
+        <p class="hero-subtitle">
+          Discover top-rated culinary destinations, explore chef-crafted menus, and secure your table in seconds with real-time availability validation.
+        </p>
+
+        <!-- Search & Filter Bar -->
+        <div class="search-bar-wrap">
+          <div class="search-input-group">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="Search by name, cuisine, or specialty...">
+          </div>
+          <div class="search-input-group" style="max-width: 220px;">
+            <span class="search-icon">📍</span>
+            <input type="text" id="cityInput" placeholder="Location / City">
+          </div>
+          <div class="search-input-group" style="max-width: 200px;">
+            <span class="search-icon">🍽️</span>
+            <select id="cuisineSelect">
+              <option value="">All Cuisines</option>
+              <option value="American">American / BBQ</option>
+              <option value="Dhaba">Highway Dhaba</option>
+              <option value="Indian">Indian / Mughlai</option>
+              <option value="Italian">Italian / Pasta</option>
+              <option value="Japanese">Japanese / Sushi</option>
+              <option value="French">French Bistro</option>
+            </select>
+          </div>
+          <button id="searchBtn" class="btn btn-primary">Find Tables</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Restaurant Listings Section -->
+    <section class="container" style="margin-top: 20px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <div>
+          <h2 style="font-size: 1.6rem; font-weight: 700;">Featured Restaurants</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem;" id="resultsCount">Loading culinary destinations...</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <label style="font-size: 0.85rem; color: var(--text-muted);">Sort by:</label>
+          <select id="sortSelect" class="form-select" style="padding: 6px 12px; width: auto; font-size: 0.85rem;">
+            <option value="createdAt">Newest First</option>
+            <option value="name">Name (A-Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Card Grid Container -->
+      <div id="restaurantsContainer" class="card-grid">
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <div class="spinner"></div>
+          <p style="margin-top: 14px;">Connecting to DineSync backend...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Platform Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <div class="brand-logo" style="margin-bottom: 8px;">
+            <div class="brand-icon">🍽️</div>
+            <span>Dine<span class="sync">Sync</span></span>
+          </div>
+          <p style="color: var(--text-muted); max-width: 380px;">
+            A modern multi-restaurant table reservation and management platform built with Node.js, Express, MongoDB, and Vanilla JavaScript.
+          </p>
+        </div>
+        <div>
+          <h4 style="color: var(--text-main); margin-bottom: 12px;">Quick Portals</h4>
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px;">
+            <li><a href="/pages/login.html" style="color: var(--text-muted);">Platform Sign In</a></li>
+            <li><a href="/pages/register.html" style="color: var(--text-muted);">Register Restaurant</a></li>
+            <li><a href="/pages/login.html" style="color: var(--text-muted);">Admin Portal</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="color: var(--text-main); margin-bottom: 12px;">Evaluation Credentials</h4>
+          <p style="font-size: 0.8rem; color: var(--text-dim); line-height: 1.6;">
+            <strong>Admin:</strong> admin@dinesync.com / Admin@DineSync2026!<br>
+            <strong>Owner:</strong> marco@latrattoria.com / Owner@123456<br>
+            <strong>Customer:</strong> customer@dinesync.com / Customer@123456
+          </p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        &copy; 2026 DineSync Platform &bull; Built from scratch for College Evaluation 2.
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/home.js"></script>
+</body>
+</html>

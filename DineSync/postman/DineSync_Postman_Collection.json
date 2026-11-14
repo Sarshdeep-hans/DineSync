@@ -1,0 +1,474 @@
+{
+  "info": {
+    "_postman_id": "dinesync-api-collection-2026",
+    "name": "DineSync API — Multi-Restaurant Discovery & Reservation Platform",
+    "description": "Comprehensive Postman API collection for DineSync (College Evaluation 2). Includes complete workflows for Customers, Restaurant Owners, and Platform Administrators.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "customerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ownerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "restaurantId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tableId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "menuItemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reservationId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Customer Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Diner\",\n  \"email\": \"alice.diner@example.com\",\n  \"password\": \"Customer@123456\",\n  \"role\": \"customer\",\n  \"phone\": \"+1 (555) 123-4567\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register" }
+          }
+        },
+        {
+          "name": "Restaurant Owner Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Chef Antonio\",\n  \"email\": \"antonio@trattoria.com\",\n  \"password\": \"Owner@123456\",\n  \"role\": \"owner\",\n  \"phone\": \"+1 (555) 765-4321\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register" }
+          }
+        },
+        {
+          "name": "Customer Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.token) {",
+                  "  pm.collectionVariables.set('customerToken', jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@dinesync.com\",\n  \"password\": \"Customer@123456\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login" }
+          }
+        },
+        {
+          "name": "Restaurant Owner Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.token) {",
+                  "  pm.collectionVariables.set('ownerToken', jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"marco@latrattoria.com\",\n  \"password\": \"Owner@123456\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login" }
+          }
+        },
+        {
+          "name": "Platform Administrator Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.token) {",
+                  "  pm.collectionVariables.set('adminToken', jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@dinesync.com\",\n  \"password\": \"Admin@DineSync2026!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login" }
+          }
+        },
+        {
+          "name": "Get Authenticated Profile (Me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/me" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Restaurants",
+      "item": [
+        {
+          "name": "Public List Approved Restaurants",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/restaurants" }
+          }
+        },
+        {
+          "name": "Public Search & Filter Restaurants",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/restaurants?cuisine=Italian&city=New York&sort=createdAt"
+            }
+          }
+        },
+        {
+          "name": "Public Get Restaurant Details by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/restaurants/{{restaurantId}}" }
+          }
+        },
+        {
+          "name": "Owner Get My Restaurant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.restaurant) {",
+                  "  pm.collectionVariables.set('restaurantId', jsonData.data.restaurant._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ownerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/restaurants/owner/my-restaurant" }
+          }
+        },
+        {
+          "name": "Owner Update Restaurant Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{ownerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"La Trattoria Bella\",\n  \"description\": \"Updated artisanal Tuscan experience with fresh truffle handmade pasta and wood-fired Neapolitan pizzas.\",\n  \"priceRange\": \"$$$\",\n  \"operatingHours\": {\n    \"open\": \"11:00\",\n    \"close\": \"23:00\"\n  }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/restaurants/{{restaurantId}}" }
+          }
+        },
+        {
+          "name": "Owner Submit Restaurant for Approval",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ownerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/restaurants/{{restaurantId}}/submit-approval" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Menu Items",
+      "item": [
+        {
+          "name": "Public Get Restaurant Menu",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/menu/restaurant/{{restaurantId}}" }
+          }
+        },
+        {
+          "name": "Owner Add Menu Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{ownerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Handmade Truffle Tagliolini\",\n  \"description\": \"Thin ribbon egg pasta tossed with aged butter and fresh shaved black truffles\",\n  \"category\": \"Main Course\",\n  \"price\": 29.5,\n  \"dietaryType\": \"Veg\",\n  \"isChefSpecial\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/menu/restaurant/{{restaurantId}}" }
+          }
+        },
+        {
+          "name": "Owner Toggle Dish Availability",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ownerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/menu/{{menuItemId}}/toggle-availability" }
+          }
+        },
+        {
+          "name": "Owner Delete Menu Item",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ownerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/menu/{{menuItemId}}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Seating Tables",
+      "item": [
+        {
+          "name": "Owner Get Restaurant Tables",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ownerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/tables/restaurant/{{restaurantId}}" }
+          }
+        },
+        {
+          "name": "Owner Create Table",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{ownerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableNumber\": \"VIP-1\",\n  \"capacity\": 6,\n  \"location\": \"Private Dining\",\n  \"description\": \"Wine cellar booth\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/tables/restaurant/{{restaurantId}}" }
+          }
+        },
+        {
+          "name": "Owner Delete Table",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ownerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/tables/{{tableId}}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Reservations & Conflict Engine",
+      "item": [
+        {
+          "name": "Customer Create Reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.reservation) {",
+                  "  pm.collectionVariables.set('reservationId', jsonData.data.reservation._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurantId\": \"{{restaurantId}}\",\n  \"reservationDate\": \"2026-11-15\",\n  \"reservationTime\": \"19:00\",\n  \"guestCount\": 2,\n  \"specialRequests\": \"Window table if possible. Celebrating anniversary.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/reservations" }
+          }
+        },
+        {
+          "name": "Customer View My Reservations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/reservations/my" }
+          }
+        },
+        {
+          "name": "Customer Cancel Reservation",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/reservations/{{reservationId}}/cancel" }
+          }
+        },
+        {
+          "name": "Owner View Restaurant Reservations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ownerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/reservations/restaurant/{{restaurantId}}" }
+          }
+        },
+        {
+          "name": "Owner Confirm Reservation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{ownerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"confirmed\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/reservations/{{reservationId}}/status" }
+          }
+        },
+        {
+          "name": "Owner Reject Reservation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{ownerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"rejected\",\n  \"rejectionReason\": \"Fully booked for private event\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/reservations/{{reservationId}}/status" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Administrator Portal",
+      "item": [
+        {
+          "name": "Admin Get Platform Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/stats" }
+          }
+        },
+        {
+          "name": "Admin Get Pending Restaurants Queue",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/restaurants/pending" }
+          }
+        },
+        {
+          "name": "Admin Approve Restaurant",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"approve\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/admin/restaurants/{{restaurantId}}/review" }
+          }
+        },
+        {
+          "name": "Admin Reject Restaurant",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"reject\",\n  \"rejectionReason\": \"Incomplete restaurant address and verification documentation\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/admin/restaurants/{{restaurantId}}/review" }
+          }
+        },
+        {
+          "name": "Admin Get All Platform Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/users" }
+          }
+        },
+        {
+          "name": "Admin Toggle User Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/users/:userId/toggle-status" }
+          }
+        }
+      ]
+    }
+  ]
+}

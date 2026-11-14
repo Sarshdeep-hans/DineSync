@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Platform Administrator Portal — DineSync</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <!-- Injected by config.js -->
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container" style="padding-top: 40px;">
+      <!-- Header -->
+      <div class="dashboard-header">
+        <div>
+          <span class="role-pill admin">Platform Security & Governance</span>
+          <h1 class="dashboard-title">System Administration Portal</h1>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">Review restaurant applications, manage listings, and supervise platform user accounts</p>
+        </div>
+        <div>
+          <span class="badge badge-approved" style="padding: 8px 14px; font-size: 0.85rem;">
+            🛡️ Provisioned Super Admin Session
+          </span>
+        </div>
+      </div>
+
+      <!-- System Statistics Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-value" id="statPendingRest" style="color: #fbbf24;">0</span>
+          <span class="stat-label">Pending Approval Requests</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="statApprovedRest" style="color: #34d399;">0</span>
+          <span class="stat-label">Active Verified Restaurants</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="statTotalUsers">0</span>
+          <span class="stat-label">Registered Users</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="statTotalBookings" style="color: var(--accent-gold);">0</span>
+          <span class="stat-label">Total Reservations</span>
+        </div>
+      </div>
+
+      <!-- Admin Tabs Navigation -->
+      <div class="tabs-nav">
+        <button class="tab-btn active" data-tab="tabApprovalQueue">
+          ⏳ Approval Queue <span id="queueBadge" class="badge badge-pending" style="margin-left: 6px;">0</span>
+        </button>
+        <button class="tab-btn" data-tab="tabAllRestaurants">🏪 All Restaurant Listings</button>
+        <button class="tab-btn" data-tab="tabUsers">👥 User Directory</button>
+      </div>
+
+      <!-- TAB 1: RESTAURANT APPROVAL QUEUE -->
+      <section id="tabApprovalQueue" class="tab-pane active">
+        <div style="background-color: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 24px;">
+          <h3 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 6px;">Restaurant Approval Queue</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">
+            Verify culinary credentials and approve restaurants to make them publicly discoverable and bookable.
+          </p>
+
+          <div id="pendingQueueContainer" class="card-grid">
+            <div class="empty-state" style="grid-column: 1 / -1;">
+              <div class="spinner"></div>
+              <p style="margin-top: 10px;">Loading pending restaurant submissions...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ALL RESTAURANTS -->
+      <section id="tabAllRestaurants" class="tab-pane">
+        <div style="background-color: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+            <h3 style="font-size: 1.3rem; font-weight: 700;">Platform Restaurant Listings</h3>
+            <div style="display: flex; gap: 10px;">
+              <select id="allRestStatusFilter" class="form-select" style="width: auto; padding: 6px 12px; font-size: 0.85rem;">
+                <option value="ALL">All Statuses</option>
+                <option value="approved">Approved</option>
+                <option value="pending">Pending</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="allRestaurantsTableContainer" class="table-responsive">
+            <div class="empty-state">
+              <div class="spinner"></div>
+              <p style="margin-top: 10px;">Loading restaurant directory...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: USER MANAGEMENT -->
+      <section id="tabUsers" class="tab-pane">
+        <div style="background-color: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+            <h3 style="font-size: 1.3rem; font-weight: 700;">Registered User Directory</h3>
+            <div style="display: flex; gap: 10px;">
+              <select id="userRoleFilter" class="form-select" style="width: auto; padding: 6px 12px; font-size: 0.85rem;">
+                <option value="ALL">All Roles</option>
+                <option value="customer">Customers</option>
+                <option value="owner">Restaurant Owners</option>
+                <option value="admin">Administrators</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="usersTableContainer" class="table-responsive">
+            <div class="empty-state">
+              <div class="spinner"></div>
+              <p style="margin-top: 10px;">Loading registered users...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL: REJECT RESTAURANT APPLICATION -->
+  <div id="adminRejectModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color: var(--accent-ruby);">Reject Restaurant Application</h3>
+        <button id="closeAdminRejectModal" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.9rem; margin-bottom: 12px;">
+          Specify why this restaurant application is being declined. The owner will be notified with this feedback and can re-submit after making corrections:
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="adminRejectionReason">Rejection Remarks</label>
+          <textarea id="adminRejectionReason" class="form-control" rows="3" placeholder="e.g. Missing valid contact phone, unclear dining address, or duplicate submission..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="abortAdminRejectBtn" class="btn btn-outline btn-sm">Cancel</button>
+        <button id="confirmAdminRejectBtn" class="btn btn-danger btn-sm">Confirm Rejection</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/admin-dashboard.js"></script>
+</body>
+</html>
