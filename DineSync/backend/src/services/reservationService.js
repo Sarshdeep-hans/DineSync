@@ -226,9 +226,97 @@ const allocateTableOrDetectConflict = async ({
   return { success: true, restaurant, allocatedTable: null };
 };
 
+// "1170" minutes -> "19:30"
+const minutesToTime = (mins) => `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+
+/**
+ * Builds the list of 30-minute booking slots for one day and marks each one
+ * available or not, using the same overlap rules as a real booking.
+ * Returns { closed, message, slots: [{ time, available, reason }] }
+ */
+const getAvailableSlots = async ({ restaurantId, reservationDate, guestCount = 2, durationMinutes = 90 }) => {
+  const restaurant = await Restaurant.findById(restaurantId);
+  if (!restaurant) {
+    return { success: false, statusCode: 404, message: 'Restaurant not found' };
+  }
+
+  // Closed on this weekday?
+  const dayName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][
+    new Date(`${reservationDate}T00:00:00`).getDay()
+  ];
+  const daysOpen = restaurant.operatingHours?.daysOpen || [];
+  if (daysOpen.length > 0 && !daysOpen.includes(dayName)) {
+    return { success: true, closed: true, message: `Closed on ${dayName}s`, slots: [] };
+  }
+
+  const open = timeToMinutes(restaurant.operatingHours?.open || '10:00');
+  let close = timeToMinutes(restaurant.operatingHours?.close || '22:00');
+  if (close <= open) close = 24 * 60; // overnight hours: offer slots until midnight
+
+  const tables = await RestaurantTable.find({ restaurant: restaurantId, isActive: true });
+  const eligibleTables = tables.filter((t) => t.capacity >= guestCount);
+  const reservations = await Reservation.find({
+    restaurant: restaurantId,
+    reservationDate,
+    status: { $in: [RESERVATION_STATUS.PENDING, RESERVATION_STATUS.CONFIRMED] }
+  });
+
+  // Slots that start in the past (today) can't be booked
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const nowMinutes = reservationDate === todayStr ? now.getHours() * 60 + now.getMinutes() : -1;
+
+  const slots = [];
+  // First slot rounded up to the next half hour, last slot must finish before closing
+  for (let start = Math.ceil(open / 30) * 30; start + durationMinutes <= close && start < 24 * 60; start += 30) {
+    const time = minutesToTime(start);
+    let available = true;
+    let reason = '';
+
+    if (start <= nowMinutes) {
+      available = false;
+      reason = 'Past';
+    } else if (tables.length > 0) {
+      if (eligibleTables.length === 0) {
+        available = false;
+        reason = 'No table big enough';
+      } else {
+        // Available if at least one big-enough table has no overlapping booking
+        const freeTable = eligibleTables.some(
+          (table) =>
+            !reservations.some(
+              (r) =>
+                r.table &&
+                r.table.toString() === table._id.toString() &&
+                isTimeOverlapping(time, durationMinutes, r.reservationTime, r.durationMinutes || 90)
+            )
+        );
+        if (!freeTable) {
+          available = false;
+          reason = 'Fully booked';
+        }
+      }
+    } else {
+      // No tables configured: compare with total seating capacity
+      const seated = reservations
+        .filter((r) => isTimeOverlapping(time, durationMinutes, r.reservationTime, r.durationMinutes || 90))
+        .reduce((sum, r) => sum + r.guestCount, 0);
+      if (seated + guestCount > (restaurant.seatingCapacity || 50)) {
+        available = false;
+        reason = 'Fully booked';
+      }
+    }
+
+    slots.push({ time, available, reason });
+  }
+
+  return { success: true, closed: false, message: '', slots };
+};
+
 module.exports = {
   timeToMinutes,
   isTimeOverlapping,
   validateOperatingHours,
-  allocateTableOrDetectConflict
+  allocateTableOrDetectConflict,
+  getAvailableSlots
 };
