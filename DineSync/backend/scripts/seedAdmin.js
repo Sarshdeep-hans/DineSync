@@ -6,7 +6,7 @@ const { ROLES } = require('../src/config/constants');
 const seedAdmin = async () => {
   const adminName = process.env.ADMIN_NAME || 'Platform Administrator';
   const adminEmail = process.env.ADMIN_EMAIL || 'admin@dinesync.com';
-  const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@DineSync2026!';
+  const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
 
   if (!adminEmail || !adminPassword) {
     console.error('Error: ADMIN_EMAIL and ADMIN_PASSWORD must be configured in .env');
