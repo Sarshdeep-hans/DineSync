@@ -1,0 +1,94 @@
+/* Tailwind CSS v4: one import gives us all utility classes */
+@import "tailwindcss";
+
+/* A few reusable classes built from Tailwind utilities */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-orange-500 text-white hover:bg-orange-600;
+  }
+  .btn-outline {
+    @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-100;
+  }
+  .btn-danger {
+    @apply bg-red-500 text-white hover:bg-red-600;
+  }
+  .btn-success {
+    @apply bg-emerald-500 text-white hover:bg-emerald-600;
+  }
+  .input {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium text-slate-700;
+  }
+  .card {
+    @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm;
+  }
+}
+
+/* ---------- Dark mode ----------
+   ThemeContext adds class="dark" to <html> when dark mode is on.
+   1) This line makes Tailwind's dark: prefix follow that class (instead of the OS setting). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 2) Dark versions of the reusable classes above */
+@layer components {
+  .btn-outline {
+    @apply dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700;
+  }
+  .input {
+    @apply dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-orange-900;
+  }
+  .label {
+    @apply dark:text-slate-300;
+  }
+  .card {
+    @apply dark:border-slate-700 dark:bg-slate-800;
+  }
+}
+
+/* 3) Dark colors for the common utility classes used in the pages.
+   When <html> has the "dark" class, these rules swap light colors for dark ones,
+   so every page gets dark mode without editing each component. */
+.dark body,
+.dark .bg-slate-50 { background-color: var(--color-slate-900); }
+.dark body { color: var(--color-slate-200); }
+.dark .bg-white { background-color: var(--color-slate-800); }
+.dark .bg-white\/90 { background-color: color-mix(in oklab, var(--color-slate-900) 90%, transparent); }
+.dark .bg-slate-100,
+.dark .bg-slate-200 { background-color: var(--color-slate-700); }
+.dark .hover\:bg-slate-100:hover { background-color: var(--color-slate-700); }
+
+.dark .text-slate-900 { color: var(--color-slate-50); }
+.dark .text-slate-700 { color: var(--color-slate-200); }
+.dark .text-slate-600 { color: var(--color-slate-300); }
+.dark .text-slate-500 { color: var(--color-slate-400); }
+.dark .text-slate-400 { color: var(--color-slate-500); }
+.dark .hover\:text-slate-700:hover { color: var(--color-slate-100); }
+
+.dark .border-slate-100,
+.dark .border-slate-200 { border-color: var(--color-slate-700); }
+.dark .border-slate-300 { border-color: var(--color-slate-600); }
+
+/* Soft colored backgrounds (badges, alerts) become darker tints */
+.dark .bg-orange-50 { background-color: color-mix(in oklab, var(--color-orange-500) 15%, transparent); }
+.dark .bg-red-50,
+.dark .bg-red-100 { background-color: color-mix(in oklab, var(--color-red-500) 20%, transparent); }
+.dark .bg-emerald-50,
+.dark .bg-emerald-100 { background-color: color-mix(in oklab, var(--color-emerald-500) 20%, transparent); }
+.dark .bg-blue-50,
+.dark .bg-blue-100 { background-color: color-mix(in oklab, var(--color-blue-500) 20%, transparent); }
+.dark .bg-amber-100 { background-color: color-mix(in oklab, var(--color-amber-500) 20%, transparent); }
+.dark .border-red-200,
+.dark .border-emerald-200,
+.dark .border-blue-200,
+.dark .border-orange-200 { border-color: var(--color-slate-600); }
+.dark .text-red-700 { color: var(--color-red-300); }
+.dark .text-emerald-700 { color: var(--color-emerald-300); }
+.dark .text-blue-700,
+.dark .text-blue-800 { color: var(--color-blue-300); }
+.dark .text-amber-700 { color: var(--color-amber-300); }
+.dark .text-orange-700 { color: var(--color-orange-300); }
