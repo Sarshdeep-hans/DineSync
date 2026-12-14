@@ -43,6 +43,7 @@ const getPublicRestaurants = async (req, res, next) => {
     let sortOption = { createdAt: -1 };
     if (sort === 'name') sortOption = { name: 1 };
     if (sort === 'oldest') sortOption = { createdAt: 1 };
+    if (sort === 'rating') sortOption = { averageRating: -1, reviewCount: -1 };
 
     const restaurants = await Restaurant.find(query)
       .select('-__v')
@@ -143,7 +144,8 @@ const createRestaurant = async (req, res, next) => {
       contact,
       operatingHours,
       priceRange,
-      seatingCapacity
+      seatingCapacity,
+      currency
     } = req.body;
 
     let cuisines = cuisine;
@@ -160,6 +162,7 @@ const createRestaurant = async (req, res, next) => {
       contact: contact || { phone: req.user.phone || '', email: req.user.email },
       operatingHours: operatingHours || {},
       priceRange: priceRange || '$$',
+      currency: currency || 'INR',
       seatingCapacity: seatingCapacity ? Number(seatingCapacity) : 0,
       approvalStatus: APPROVAL_STATUS.PENDING
     });
@@ -187,6 +190,7 @@ const updateRestaurant = async (req, res, next) => {
       'operatingHours',
       'priceRange',
       'seatingCapacity',
+      'currency',
       'logoUrl'
     ];
 
