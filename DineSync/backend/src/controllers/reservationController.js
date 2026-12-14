@@ -1,7 +1,7 @@
 const Reservation = require('../models/Reservation');
 const Restaurant = require('../models/Restaurant');
 const RestaurantTable = require('../models/RestaurantTable');
-const { allocateTableOrDetectConflict } = require('../services/reservationService');
+const { allocateTableOrDetectConflict, getAvailableSlots } = require('../services/reservationService');
 const { successResponse, errorResponse } = require('../utils/apiResponse');
 const { RESERVATION_STATUS, ROLES } = require('../config/constants');
 const mongoose = require('mongoose');
@@ -239,7 +239,40 @@ const updateReservationStatus = async (req, res, next) => {
   }
 };
 
+/**
+ * Public: which time slots can be booked on a date
+ * GET /api/reservations/availability/:restaurantId?date=YYYY-MM-DD&guests=2
+ */
+const getAvailability = async (req, res, next) => {
+  try {
+    const { restaurantId } = req.params;
+    const { date } = req.query;
+    const guests = Number(req.query.guests) || 2;
+
+    if (!mongoose.Types.ObjectId.isValid(restaurantId)) {
+      return errorResponse(res, 400, 'Invalid restaurant ID');
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) {
+      return errorResponse(res, 400, 'date must be in YYYY-MM-DD format');
+    }
+
+    const result = await getAvailableSlots({ restaurantId, reservationDate: date, guestCount: guests });
+    if (!result.success) {
+      return errorResponse(res, result.statusCode, result.message);
+    }
+
+    return successResponse(res, 200, 'Availability fetched', {
+      closed: result.closed,
+      message: result.message,
+      slots: result.slots
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
+  getAvailability,
   createReservation,
   getMyReservations,
   cancelReservation,

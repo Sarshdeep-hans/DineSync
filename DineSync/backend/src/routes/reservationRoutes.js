@@ -7,6 +7,9 @@ const { requireRestaurantOwnership, requireReservationOwnership } = require('../
 const { validateReservationInput } = require('../validators/reservationValidators');
 const { ROLES } = require('../config/constants');
 
+// Public: free / booked time slots for a date (used by the time-slot picker)
+router.get('/availability/:restaurantId', reservationController.getAvailability);
+
 // Customer endpoints
 router.post(
   '/',
