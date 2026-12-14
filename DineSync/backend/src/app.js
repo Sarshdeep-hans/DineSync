@@ -10,13 +10,15 @@ const menuRoutes = require('./routes/menuRoutes');
 const tableRoutes = require('./routes/tableRoutes');
 const reservationRoutes = require('./routes/reservationRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const searchRoutes = require('./routes/searchRoutes');
+const reviewRoutes = require('./routes/reviewRoutes');
 
 const app = express();
 
 // CORS configuration
 const allowedOrigins = process.env.CLIENT_ORIGIN
   ? process.env.CLIENT_ORIGIN.split(',').map((o) => o.trim())
-  : ['http://localhost:5000', 'http://127.0.0.1:5000'];
+  : ['http://localhost:5173', 'http://127.0.0.1:5173'];
 
 app.use(
   cors({
@@ -40,9 +42,6 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 // Static uploads serving
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-// Serve frontend assets
-app.use(express.static(path.join(__dirname, '../../frontend')));
-
 // Health Check API
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -59,10 +58,12 @@ app.use('/api/menu', menuRoutes);
 app.use('/api/tables', tableRoutes);
 app.use('/api/reservations', reservationRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/search', searchRoutes);
+app.use('/api/reviews', reviewRoutes);
 
-// Fallback to frontend index.html for root or SPA paths if file not found
+// Root route: the UI is the React app in frontend-react (http://localhost:5173)
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, '../../frontend/index.html'));
+  res.json({ success: true, message: 'DineSync API is running. Open the React app at http://localhost:5173' });
 });
 
 // Centralized error handling
