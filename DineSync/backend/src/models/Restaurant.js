@@ -89,6 +89,24 @@ const restaurantSchema = new mongoose.Schema(
       default: 0,
       min: 0
     },
+    // Currency used for menu prices: INR shows ₹, USD shows $
+    currency: {
+      type: String,
+      enum: ['INR', 'USD'],
+      default: 'INR'
+    },
+    // Kept up to date whenever a review is added (see reviewController.js)
+    averageRating: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 5
+    },
+    reviewCount: {
+      type: Number,
+      default: 0,
+      min: 0
+    },
     isActive: {
       type: Boolean,
       default: true,

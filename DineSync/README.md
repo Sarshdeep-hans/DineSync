@@ -1,5 +1,11 @@
 # DineSync — Multi-Restaurant Discovery and Table Reservation Platform
 
+> **New:** a React frontend lives in `frontend-react/` (Vite + Tailwind + React Router + Context API + Axios).
+> Run the backend (`cd backend && npm run dev`), then `cd frontend-react && npm install && npm run dev` and open http://localhost:5173.
+> Demo logins: `admin@dinesync.com / admin123`, `marco@latrattoria.com / owner123`, `customer@dinesync.com / customer123`.
+> See **WALKTHROUGH.md** for the full project guide and syllabus mapping.
+
+
 **DineSync** is a full-stack, multi-tenant restaurant discovery, menu management, and table reservation web application engineered from scratch for **College Evaluation 2**.
 
 The system enables diners to discover approved restaurants, explore menus, and make conflict-free table reservations in real time. Restaurant owners can manage their culinary profile, configure dining tables, maintain dishes with image uploads, and process reservations. Platform administrators oversee platform safety through a secure verification queue.
@@ -8,7 +14,7 @@ The system enables diners to discover approved restaurants, explore menus, and m
 
 ## 1. Technology Stack
 
-- **Frontend**: HTML5, Modern CSS3 (Dark Luxury & Warm Amber Design System), Vanilla JavaScript (ES6+, Fetch API, Dynamic Navbar, Modals, Toasts)
+- **Frontend**: React (Vite), React Router, Context API, Axios, Tailwind CSS (in `frontend-react/`)
 - **Backend**: Node.js, Express.js (RESTful API architecture)
 - **Database**: MongoDB, Mongoose ODM
 - **Authentication & Security**:
@@ -21,7 +27,7 @@ The system enables diners to discover approved restaurants, explore menus, and m
 - **File Uploads**: Multer for restaurant logos, gallery photos, and dish images with MIME-type filtering, file size limits (5MB), and safe file naming.
 - **Testing**: Jest & Supertest automated test suites covering authentication, role boundaries, menu CRUD, and table reservation conflict prevention.
 
-> **Note**: No React, Next.js, Django, Flask, or PostgreSQL are used.
+> **Note**: The stack is MERN (MongoDB, Express, React, Node). No Next.js, Django, Flask, or PostgreSQL are used.
 
 ---
 
@@ -98,25 +104,14 @@ DineSync/
 │   ├── .env.example
 │   ├── .env
 │   └── package.json
-├── frontend/
-│   ├── index.html                        # Restaurant discovery & search landing page
-│   ├── css/
-│   │   └── style.css                     # Premium dark obsidian & amber design system
-│   ├── js/
-│   │   ├── config.js                     # Global API client, auth storage, toasts, navbar
-│   │   ├── home.js                       # Discovery, filters, sorting, restaurant cards
-│   │   ├── restaurant-details.js         # Profile, categorized menu, live reservation form
-│   │   ├── auth.js                       # Login, registration tabs, evaluator quick-fill
-│   │   ├── customer-dashboard.js         # Customer booking history & cancellation
-│   │   ├── owner-dashboard.js            # Owner profile, menu CRUD, tables, reservation actions
-│   │   └── admin-dashboard.js            # Admin approval queue, listings & users
-│   └── pages/
-│       ├── restaurant.html               # Restaurant details & reservation form
-│       ├── login.html                    # Unified login with demo quick-fill
-│       ├── register.html                 # Tabbed Customer / Owner registration
-│       ├── customer-dashboard.html       # Customer bookings hub
-│       ├── owner-dashboard.html          # Restaurant management hub
-│       └── admin-dashboard.html          # Platform administrator hub
+├── frontend-react/                       # React (Vite) frontend: the only UI
+│   ├── index.html, vite.config.js, package.json
+│   └── src/
+│       ├── App.jsx                       # All routes (React Router, nested + protected)
+│       ├── api/axios.js                  # Axios instance that attaches the JWT
+│       ├── context/AuthContext.jsx       # Global login state (Context API)
+│       ├── components/                   # Navbar, Layout, ProtectedRoute, Modal, cards...
+│       └── pages/                        # Home, Login, Register, RestaurantDetails, dashboards
 ├── postman/
 │   └── DineSync_Postman_Collection.json  # Comprehensive Postman test collection
 ├── .gitignore
@@ -171,12 +166,12 @@ JWT_SECRET=dinesync_super_secret_jwt_key_2026_evaluation
 JWT_EXPIRES_IN=24h
 
 # Allowed CORS Origins
-CLIENT_ORIGIN=http://localhost:5000,http://127.0.0.1:5000,http://localhost:3000,http://127.0.0.1:5500
+CLIENT_ORIGIN=http://localhost:5173,http://127.0.0.1:5173
 
 # Administrator Seed Credentials
 ADMIN_NAME=Platform Administrator
 ADMIN_EMAIL=admin@dinesync.com
-ADMIN_PASSWORD=Admin@DineSync2026!
+ADMIN_PASSWORD=admin123
 
 # Business Defaults
 DEFAULT_DINING_DURATION=90
@@ -200,25 +195,33 @@ npm run seed:admin
 cd backend
 npm start
 ```
-The server will boot and serve both the REST API and the frontend client at:
-**`http://localhost:5000`**
+The server runs the REST API at **`http://localhost:5000/api`**.
+
+### Step 5: Start the React Frontend
+```bash
+cd frontend-react
+npm install
+npm run dev
+```
+Open **`http://localhost:5173`** in the browser.
 
 ---
 
 ## 6. Demo Accounts for Evaluation
 
-On the Sign In page (`http://localhost:5000/pages/login.html`), click any quick-fill button to pre-fill test credentials:
+Sign in at `http://localhost:5173/login` with any of these accounts:
 
 | Role & Style | Email | Password | Pre-configured Data |
 |---|---|---|---|
-| **Platform Administrator** | `admin@dinesync.com` | `Admin@DineSync2026!` | Super Admin, access to approval queue, stats, listings & users |
-| **1. US Smokehouse Owner** | `jackson@texassmokehouse.com` | `Owner@123456` | *Texas Smokehouse & BBQ Grill* (Approved, 5 tables, 6 dishes with images) |
-| **2. Highway Dhaba Owner** | `gurpreet@sherepunjab.com` | `Owner@123456` | *Sher-e-Punjab Highway Dhaba* (Approved, 5 tables, 6 dishes with images) |
-| **3. Royal Indian Owner** | `priya@spicesymphony.com` | `Owner@123456` | *Spice Symphony* (Approved, 5 tables, 6 dishes with images) |
-| **4. Italian Trattoria Owner** | `marco@latrattoria.com` | `Owner@123456` | *La Trattoria Bella* (Approved, 5 tables, 6 dishes with images) |
-| **5. Japanese Sushi Owner** | `kenji@sakurabistro.com` | `Owner@123456` | *Sakura Japanese Bistro* (Approved, 5 tables, 6 dishes with images) |
-| **6. French Bistro Owner** | `antoine@frenchbistro.com` | `Owner@123456` | *Le Petit Bistro Français* (Pending Admin Queue Review) |
-| **Customer** | `customer@dinesync.com` | `Customer@123456` | *Emily Watson* (Active dining history, pending & confirmed bookings) |
+| **Platform Administrator** | `admin@dinesync.com` | `admin123` | Super Admin, access to approval queue, stats, listings & users |
+| **1. US Smokehouse Owner** | `jackson@texassmokehouse.com` | `owner123` | *Texas Smokehouse & BBQ Grill* (Approved, 5 tables, 6 dishes with images) |
+| **2. Highway Dhaba Owner** | `gurpreet@sherepunjab.com` | `owner123` | *Sher-e-Punjab Highway Dhaba* (Approved, 5 tables, 6 dishes with images) |
+| **3. Royal Indian Owner** | `priya@spicesymphony.com` | `owner123` | *Spice Symphony* (Approved, 5 tables, 6 dishes with images) |
+| **4. Italian Trattoria Owner** | `marco@latrattoria.com` | `owner123` | *La Trattoria Bella* (Approved, 5 tables, 6 dishes with images) |
+| **5. Japanese Sushi Owner** | `kenji@sakurabistro.com` | `owner123` | *Sakura Japanese Bistro* (Approved, 5 tables, 6 dishes with images) |
+| **6. French Bistro Owner** | `antoine@frenchbistro.com` | `owner123` | *Le Petit Bistro Français* (Pending Admin Queue Review) |
+| **Customer** | `customer@dinesync.com` | `customer123` | *Emily Watson* (Active dining history, pending & confirmed bookings) |
+| **28 Indian restaurant owners** | `<name-slug>@dinesync.com` (e.g. `rajpura-highway-dhaba@dinesync.com`) | `owner123` | Restaurants across Punjab (Amritsar, Ludhiana, Jalandhar, Patiala, Mohali, Bathinda, Rajpura, Pathankot, Hoshiarpur, Phagwara, Chandigarh) and other Indian cities |
 
 ---
 
@@ -263,6 +266,12 @@ A complete Postman collection is included at:
 #### Restaurants (`/api/restaurants`)
 - `GET /api/restaurants` — Public list of approved restaurants (supports `?search=`, `?cuisine=`, `?city=`, `?sort=`)
 - `GET /api/restaurants/:id` — Public single restaurant details
+- `GET /api/search?q=` — Public live search suggestions (up to 5 restaurants and 5 dishes)
+- `GET /api/search/cities` — Public list of cities that have restaurants (for the city dropdown)
+- `GET /api/search/cuisines` — Public list of cuisines served by approved restaurants (for the cuisine filter)
+- `GET /api/reviews/restaurant/:restaurantId` — Public reviews + average rating
+- `POST /api/reviews/restaurant/:restaurantId` — Customer adds/updates a review (needs a confirmed booking)
+- `GET /api/reservations/availability/:restaurantId?date=&guests=` — Public free/booked time slots
 - `GET /api/restaurants/owner/my-restaurant` — Owner get their restaurant
 - `POST /api/restaurants` — Owner create restaurant (status: `pending`)
 - `PUT /api/restaurants/:id` — Owner update profile (requires ownership)
@@ -316,23 +325,23 @@ A complete Postman collection is included at:
 ## 10. Evaluation Demonstration Flow
 
 1. **Public Discovery**:
-   - Visit `http://localhost:5000/`.
+   - Visit `http://localhost:5173/`.
    - Observe approved restaurants: *La Trattoria Bella* and *Spice Symphony*.
    - Filter by cuisine (e.g. "Indian"), city (e.g. "San Francisco"), or search keyword. Notice the pending restaurant *Sakura Bistro* is hidden from public view.
 2. **Customer Reservation**:
-   - Log in as Customer (`customer@dinesync.com` / `Customer@123456`).
+   - Log in as Customer (`customer@dinesync.com` / `customer123`).
    - Click "View Menu & Reserve Table" on *La Trattoria Bella*.
    - Check categorized menu items, dietary tags, and prices.
    - Select tomorrow's date, dining time (e.g. 19:00), party of 2, and submit booking.
    - Notice instant conflict validation and confirmation modal.
    - Go to "My Reservations" dashboard to view the booking and status.
 3. **Owner Management**:
-   - Sign in as Owner Marco (`marco@latrattoria.com` / `Owner@123456`).
+   - Sign in as Owner Marco (`marco@latrattoria.com` / `owner123`).
    - View the incoming reservation in "Reservations" tab. Click "✓ Confirm".
    - Switch to "Menu Items" tab & toggle availability of an item or click "+ Add New Dish" with dish image.
    - Switch to "Seating & Tables" tab to view or add tables.
 4. **Admin Approval Workflow**:
-   - Sign in as Admin (`admin@dinesync.com` / `Admin@DineSync2026!`).
+   - Sign in as Admin (`admin@dinesync.com` / `admin123`).
    - Notice *Sakura Japanese Bistro* in the "Approval Queue".
    - Click "✓ Approve Restaurant".
-   - Return to `http://localhost:5000/` & observe *Sakura Japanese Bistro* is now live and published to diners!
+   - Return to `http://localhost:5173/` & observe *Sakura Japanese Bistro* is now live and published to diners!
